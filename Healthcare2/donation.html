@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifeAlign - Donate</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #b8d2bb;
+            text-align: center;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #4CAF50;
+            padding: 10px 20px;
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+            color: white;
+        }
+        .navbar img {
+            height: 50px;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        .user-info span {
+            margin-right: 10px;
+        }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        .container {
+            width: 50%;
+            margin: 40px auto;
+            background: #d1ded2;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+        .donation-category, .donation-amount, .donation-summary {
+            margin: 20px 0;
+            padding: 15px;
+        }
+        button {
+            background: #28a745;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background: #218838;
+        }
+        .total-donated {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        .category-summary {
+            margin-top: 30px;
+            text-align: left;
+            padding: 10px;
+            border-top: 2px solid #a9b7aa;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <img src="logo .png" alt="LifeAlign Logo"> <!-- Replace with actual logo -->
+
+        <div class="user-info">
+            <span id="user-name">Welcome, User</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Donate to LifeAlign</h2>
+        <p>Select a category</p>
+        
+        <div class="donation-category">
+            <label for="category">Choose a category:</label>
+            <select id="category">
+                <option value="">-- Select Category --</option>
+                <option value="food">Food</option>
+                <option value="shelter">Shelter</option>
+                <option value="clothing">Clothing</option>
+                <option value="health">Health</option>
+            </select>
+        </div>
+        
+        <p>The amount you want to donate.</p>
+        <div class="donation-amount">
+            <label for="amount">Enter amount:</label>
+            <input type="number" id="amount" placeholder="Enter amount" min="1">
+        </div>
+        
+        <button onclick="donate()">Donate Now</button>
+        
+        <div class="donation-summary">
+            <p><strong>Your Total Donations:</strong> ₹<span id="user-total">0</span></p>
+            <p><strong>Overall Donations:</strong> ₹<span id="global-total">0</span></p>         
+        </div>
+        
+        <div class="category-summary">
+            <h3>Donation Breakdown</h3>
+            <p>Food: ₹<span id="food-total">0</span></p>
+            <p>Shelter: ₹<span id="shelter-total">0</span></p>
+            <p>Clothing: ₹<span id="clothing-total">0</span></p>
+            <p>Health: ₹<span id="health-total">0</span></p>
+        </div>
+    </div>
+    
+    <script>
+        // Simulating user login data
+        let user = {
+            name: "Mohit Kumar",  // Replace with dynamic user data from backend
+        };
+
+        document.getElementById("user-name").innerText = `Welcome, ${user.name}`;
+
+        function donate() {
+            let category = document.getElementById("category").value;
+            let amount = document.getElementById("amount").value;
+    
+            if (!category) {
+                Swal.fire("Error!", "Please select a donation category.", "error");
+                return;
+            }
+            if (!amount || amount <= 0) {
+                Swal.fire("Error!", "Please enter a valid donation amount.", "error");
+                return;
+            }
+    
+            let formData = new FormData();
+            formData.append("category", category);
+            formData.append("amount", amount);
+    
+            fetch("donate.php", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    Swal.fire("Success!", "Thank you for your donation!", "success");
+                    
+                    let totalElement = document.getElementById("user-total");
+                    totalElement.innerText = (parseFloat(totalElement.innerText) + parseFloat(amount)).toFixed(2);
+    
+                    let categoryTotalElement = document.getElementById(`${category}-total`);
+                    categoryTotalElement.innerText = (parseFloat(categoryTotalElement.innerText) + parseFloat(amount)).toFixed(2);
+                } else {
+                    Swal.fire("Error!", data.message, "error");
+                }
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                Swal.fire("Error!", "Something went wrong.", "error");
+            });
+        }
+
+        function logout() {
+            Swal.fire({
+                title: "Logout",
+                text: "Are you sure you want to log out?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#dc3545",
+                cancelButtonColor: "#6c757d",
+                confirmButtonText: "Yes, Logout"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "index.html"; // Redirect to home page
+                }
+            });
+        }
+    </script>
+    
+    
+</body>
+</html>
